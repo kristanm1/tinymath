@@ -29,19 +29,19 @@
     TINYTEST_TESTCASE(bundle_name, test_name);       \
     TINYTEST_TEST_PROTOTYPE(bundle_name, test_name)
 
-#define TINYTEST_REQUIRE(expression)                  \
-    do {                                              \
-        if (!testCase.callback(expression, __LINE__)) \
-            return;                                   \
+#define TINYTEST_REQUIRE(...)                                                           \
+    do {                                                                                \
+        if (!testCase.callback(static_cast<bool>(__VA_ARGS__), __LINE__, #__VA_ARGS__)) \
+            return;                                                                     \
     } while(false)
 
-#define TINYTEST_REQUIRE_THROW(expression, exception) \
-    do {                                              \
-        bool caught = false;                          \
-        try { expression; }                           \
-        catch(exception const&) { caught = true; }    \
-        if (!testCase.callback(caught, __LINE__))     \
-            return;                                   \
+#define TINYTEST_REQUIRE_THROW(exception, ...)                  \
+    do {                                                        \
+        bool caught = false;                                    \
+        try { (__VA_ARGS__); }                                    \
+        catch(exception const&) { caught = true; }              \
+        if (!testCase.callback(caught, __LINE__, #__VA_ARGS__)) \
+            return;                                             \
     } while(false)
 
 namespace tinytest
@@ -52,8 +52,9 @@ namespace tinytest
 
     enum class Result
     {
-        Empty,
         Passed,
+        Exception,
+        Empty,
         Failed,
     };
 
@@ -68,6 +69,7 @@ namespace tinytest
         
         Bundle*     m_bundle;
         char const* m_name;
+        char const* m_expression;
         std::size_t m_line;
         function_t  m_function;
         Result      m_result = Result::Empty;
@@ -78,7 +80,7 @@ namespace tinytest
             std::size_t line,
             function_t  function);
 
-        bool callback(bool result, std::size_t line);
+        bool callback(bool result, std::size_t line, char const* expression);
 
         bool isFirstBundle() const;
 

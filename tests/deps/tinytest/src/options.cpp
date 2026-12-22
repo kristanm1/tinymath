@@ -10,7 +10,7 @@ Callbacks::processFile_t Callbacks::getCallback(ProcessFile file)
     static processFile_t callbacks[] = {
         [](char const* file){
             std::size_t pos = 0;
-            for (int i = 0; file[i] != '\0'; i++)
+            for (std::size_t i = 0; file[i] != '\0'; i++)
                 if (file[i] == '\\' || file[i] == '/')
                     pos = i + 1;
             

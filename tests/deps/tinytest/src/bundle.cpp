@@ -2,13 +2,14 @@
 #include "tinytest/tinytest.hpp"
 
 #include <iostream>
+#include <cstring>
 
 using namespace tinytest;
 
 namespace
 {
 
-    char const* s_outcomeLabel[] = { "[TODO] ", "[PASS] ", "[FAIL] "};
+    char const* s_outcomeLabel[] = { "[PASS] ", "[EXCP] ", "[TODO] ", "[FAIL] "};
 
 }
 
@@ -30,14 +31,17 @@ TestCase::TestCase(
     bundle->m_tests.push_back(this);
 }
 
-bool TestCase::callback(bool result, std::size_t line)
+bool TestCase::callback(bool result, std::size_t line, char const* expression)
 {
-    m_line = line;
+    m_expression = expression;
 
     if (result)
         m_result = tinytest::Result::Passed;
     else
+    {
+        m_line   = line;
         m_result = tinytest::Result::Failed;
+    }
 
     return result;
 }
@@ -55,6 +59,11 @@ void TestCase::display() const
 
     if (m_result != Result::Passed)
         std::cout << " at line " << m_line;
+    
+    if (m_result == Result::Failed)
+        std::cout << " | " << m_expression;
+    else if (m_result == Result::Exception)
+        std::cout << " | exception escaped";
     
     std::cout << '\n';
 }
@@ -76,7 +85,7 @@ void Bundle::run(Callbacks::displayTest_t callback)
         }
         catch (...)
         {
-            test->m_result = Result::Failed;
+            test->m_result = Result::Exception;
         }
 
         switch (test->m_result)
