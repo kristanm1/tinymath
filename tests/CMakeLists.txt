@@ -9,7 +9,7 @@ target_compile_options(tests
 
 target_link_libraries(tests
     PRIVATE
-        tinytestlib
+        tinytest
         tinymath)
 
 target_sources(tests

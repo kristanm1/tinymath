@@ -1,15 +1,15 @@
-add_library(tinytestlib STATIC)
+add_library(tinytest STATIC)
 
-target_compile_options(tinytestlib
+target_compile_options(tinytest
     PRIVATE
         $<$<AND:$<CONFIG:Debug>,$<CXX_COMPILER_ID:Clang,GNU>>:-Wall;-Wextra;-Wpedantic;-Wconversion;-Wshadow>
         $<$<AND:$<CONFIG:Debug>,$<CXX_COMPILER_ID:MSVC>>:/W4>)
 
-target_compile_features(tinytestlib
+target_compile_features(tinytest
     PUBLIC
         cxx_std_11)
 
-target_sources(tinytestlib
+target_sources(tinytest
     PRIVATE
         src/bundle.cpp
         src/options.cpp
